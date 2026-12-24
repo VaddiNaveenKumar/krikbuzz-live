@@ -1,0 +1,43 @@
+# Java, Maven and temporary build output
+/backend/target/
+/backend/out/
+/backend/bin/
+*.class
+*.tmp
+*.log
+*.swp
+*~
+
+# Local IDE settings
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+.classpath
+.project
+.settings/
+.factorypath
+.apt_generated/
+.sts4-cache/
+
+# Operating system files
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Local configuration and secrets
+.env
+.env.*
+!.env.example
+application-local.properties
+application-local.yml
+application-local.yaml
+*.pem
+*.p12
+*.jks
+
+# Future frontend dependencies and build output
+/frontend/node_modules/
+/frontend/dist/
+/frontend/build/
