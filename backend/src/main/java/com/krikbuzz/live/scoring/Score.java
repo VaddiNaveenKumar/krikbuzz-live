@@ -33,6 +33,17 @@ public record Score(Innings innings, int legalBalls, int wickets, int wides, int
 	public Score {
 		Objects.requireNonNull(innings);
 		Objects.requireNonNull(activeOver);
+		if (legalBalls < 0 || legalBalls > (long) innings.oversLimit() * BALLS_PER_OVER
+				|| wickets < 0 || wickets > Math.min(10, legalBalls) || wides < 0 || noBalls < 0
+				|| (freeHit && noBalls == 0) || batterRuns.values().stream().anyMatch(runs -> runs < 0)) {
+			throw new IllegalArgumentException("Impossible innings counters");
+		}
+		if (completedOvers.size() != legalBalls / BALLS_PER_OVER
+				|| (activeOver.isEmpty() && legalBalls % BALLS_PER_OVER != 0)
+				|| (activeOver.isPresent() && (activeOver.get().number() != completedOvers.size() + 1
+						|| completedOvers.size() == innings.oversLimit()))) {
+			throw new IllegalArgumentException("Overs disagree with legal balls");
+		}
 		batterRuns = Map.copyOf(batterRuns);
 		completedOvers = List.copyOf(completedOvers);
 	}

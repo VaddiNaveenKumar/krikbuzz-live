@@ -1,0 +1,20 @@
+name: krikbuzz-live
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: krikbuzz
+      POSTGRES_USER: krikbuzz
+      POSTGRES_PASSWORD: ${KRIKBUZZ_DB_PASSWORD:?Set KRIKBUZZ_DB_PASSWORD before starting Compose}
+    ports:
+      - "127.0.0.1:${KRIKBUZZ_DB_PORT:-55432}:5432"
+    volumes:
+      - match-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "krikbuzz", "-d", "krikbuzz"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+volumes:
+  match-data:

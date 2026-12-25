@@ -43,5 +43,29 @@ into each new innings or demo cycle. The first event has sequence 1.
 - Ten wickets, the configured overs limit or reaching the optional target ends
   play. The full winning delivery counts. Partial overs stay incomplete.
 
-M2 remains open. Persistence, simulation, browser replay and live delivery are
-pending. Prediction scoring will use the first-event flag and completed over totals.
+## PostgreSQL history and recovery
+
+Flyway V1 creates `matches` with a match-wide cursor and current innings pointer.
+The pointer references `innings(match_id, innings_id)` at commit so both rows can
+be created together. Each innings stores its starting cursor, overs limit and target.
+`deliveries` references that pair and stores player IDs, outcome name and bat runs.
+The primary key orders a match by sequence. A second index orders one innings.
+
+`MatchService` runs through Spring transactions. `MatchRepository` uses parameterized
+JDBC. Append locks the match row with `FOR UPDATE`, verifies the intended innings,
+replays its events and checks the cursor. It applies the next delivery, inserts it
+and advances the cursor atomically. Rejections consume no sequence. Two identical
+dots are valid. Request idempotency would need a separate key. Opening a new
+innings takes the same lock, requires an ended innings and retains the cursor
+and history. Each demo cycle will need fresh innings IDs.
+
+Recovery and catch-up use repeatable-read snapshots. Recovery rebuilds from
+`Score.start` and the current innings only. Each append reads that innings again,
+a trade-off for short innings. `since` returns all later match events in order
+across innings. Zero starts at the beginning, negatives are invalid and an
+unknown match raises `NoSuchElementException`. A known match at or beyond the
+last sequence returns an empty list.
+
+M2 remains open. Simulation, browser replay and live delivery are pending. A future
+publisher must use committed events and finish catch-up before live delivery.
+Prediction scoring will use the first-event flag and completed over totals.

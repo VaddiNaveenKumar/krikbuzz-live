@@ -1,6 +1,8 @@
 package com.krikbuzz.live.scoring;
 
 import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.stream.Stream;
 
@@ -172,6 +174,25 @@ class ScoreTest {
 		assertThrows(IllegalArgumentException.class, () -> start(invalid, OptionalInt.empty()));
 		assertThrows(IllegalArgumentException.class, () -> start(1, OptionalInt.of(invalid)));
 		assertThrows(IllegalArgumentException.class, () -> ball(invalid, RUNS, 0));
+	}
+
+	@ParameterizedTest
+	@CsvSource({"-1,0,0,0,0", "0,1,0,0,0", "0,0,-1,0,0", "0,0,0,-1,0", "0,0,0,0,-1",
+			"1,0,0,0,0", "6,0,0,0,0", "7,0,0,0,0"})
+	void rejectsImpossibleSnapshots(int legal, int wickets, int wides, int noBalls, int runs) {
+		var innings = new Innings("demo", "first", 0, 1, OptionalInt.empty());
+		assertThrows(IllegalArgumentException.class, () -> new Score(innings, legal, wickets, wides, noBalls,
+				false, Map.of("A", runs), List.of(), Optional.empty()));
+	}
+
+	@Test
+	void rejectsUnexplainedFreeHitAndWrongActiveOver() {
+		var innings = new Innings("demo", "first", 0, 2, OptionalInt.empty());
+		assertThrows(IllegalArgumentException.class, () -> new Score(innings, 0, 0, 0, 0,
+				true, Map.of(), List.of(), Optional.empty()));
+		var wrong = new Score.Over(2, List.of(ball(1, WIDE, 0)));
+		assertThrows(IllegalArgumentException.class, () -> new Score(innings, 0, 0, 1, 0,
+				false, Map.of("A", 0), List.of(), Optional.of(wrong)));
 	}
 
 	@Test

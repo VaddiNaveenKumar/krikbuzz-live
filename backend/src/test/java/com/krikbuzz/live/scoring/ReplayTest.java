@@ -8,21 +8,11 @@ import java.util.OptionalInt;
 import org.junit.jupiter.api.Test;
 
 import static com.krikbuzz.live.scoring.Delivery.Kind.*;
+import static com.krikbuzz.live.scoring.FixtureA.EVENTS;
+import static com.krikbuzz.live.scoring.FixtureA.FIRST;
 import static org.junit.jupiter.api.Assertions.*;
 
 class ReplayTest {
-
-	private static final Innings FIRST = new Innings("demo", "first", 0, 2, OptionalInt.empty());
-	private static final List<Delivery> EVENTS = List.of(
-			new Delivery("demo", "first", 1, "A", "X", WIDE, 0),
-			new Delivery("demo", "first", 2, "A", "X", NO_BALL, 4),
-			new Delivery("demo", "first", 3, "A", "X", RUNS, 1),
-			new Delivery("demo", "first", 4, "B", "X", RUNS, 0),
-			new Delivery("demo", "first", 5, "B", "X", RUNS, 2),
-			new Delivery("demo", "first", 6, "B", "X", WICKET, 0),
-			new Delivery("demo", "first", 7, "C", "X", RUNS, 6),
-			new Delivery("demo", "first", 8, "C", "X", RUNS, 0),
-			new Delivery("demo", "first", 9, "A", "Y", RUNS, 4));
 
 	@Test
 	void fixtureAAndReplayFromCheckpoint() {
