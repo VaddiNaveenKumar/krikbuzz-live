@@ -36,7 +36,6 @@
   column-gap: var(--s4);
 }
 
-.connection span[role] { transition: color var(--change); }
 .checking { color: var(--warning); }
 .available { color: var(--green); }
 .unavailable { color: var(--error); }
@@ -51,8 +50,6 @@
 }
 
 .available .dot { color: var(--positive); }
-.checking .dot { animation: check 1s ease-in-out infinite alternate; }
-@keyframes check { to { opacity: 0.45; } }
 
 .connection button {
   justify-content: center;

@@ -1,13 +1,21 @@
-.title {
-  color: var(--ink);
+.heading, .heading h2, .heading button {
   display: flex;
   align-items: center;
-  gap: var(--s3);
-  margin-bottom: var(--s4);
+  gap: var(--s2);
+  color: var(--ink);
 }
 
-.title svg { color: var(--green); width: 0.95em; height: 0.95em; }
-.title::after { content: ''; flex: 1; border-top: 1px solid var(--line); margin-left: var(--s2); }
+.heading { margin-bottom: var(--s3); justify-content: space-between; flex-wrap: wrap; }
+.heading svg { color: var(--green); }
+.heading button {
+  border: none;
+  background: transparent;
+  font-weight: var(--bold);
+  color: var(--green);
+  min-height: 44px;
+  font-size: 0.875rem;
+}
+.heading button:hover { text-decoration: underline; }
 
 .empty, .feed {
   background: var(--surface);
@@ -25,17 +33,51 @@
   padding: clamp(1.5rem, 3vw, 2.5rem) var(--s5);
 }
 
-.empty p { text-wrap: balance; }
-
-.feed li {
-  display: grid;
-  grid-template-columns: auto 1fr auto;
-  gap: var(--s3);
-  padding: var(--s4);
+.feed {
+  position: relative;
+  max-height: 32rem;
+  overflow-y: auto;
+  overflow-anchor: none;
   overflow-wrap: anywhere;
   font-variant-numeric: tabular-nums;
-  animation: var(--arrival) var(--change) ease-out;
+}
+
+.feed h3 {
+  margin: 0;
+  padding: var(--s3) var(--inset);
+  background: #e5eddd;
+  color: var(--green);
+  font-size: 0.8125rem;
+  letter-spacing: 0.035em;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 3ch auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: clamp(0.5rem, 3vw, 2rem);
+  padding: var(--s3) var(--inset);
+}
+
+.row span:nth-child(2) {
+  font-weight: var(--bold);
+  display: grid;
+  place-items: center;
+  width: clamp(2rem, 5vw, 2.5rem);
+  aspect-ratio: 1;
+  border-radius: 50%;
 }
 
 .feed li + li { border-top: 1px solid var(--line); }
-.feed strong, .feed b { color: var(--ink); }
+.feed strong, .feed b, .time { color: var(--ink); }
+.feed strong { font: var(--semibold) 1.5rem var(--display); }
+.feed p { font-size: 0.8125rem; }
+.ordinary { background: var(--paper); }
+.wicket { background: var(--error); color: var(--white); }
+.boundary { background: var(--accent); color: var(--ink); }
+.incoming .row span:nth-child(2) { animation: var(--arrival) var(--change) ease-out; }
+.incoming :is(.boundary, .wicket) + div b { text-transform: uppercase; }
+@media (max-width: 22rem) {
+  .heading h2 { font-size: 1.25rem; }
+  .row { padding-inline: var(--s3); }
+}

@@ -1,62 +1,55 @@
 .over {
   display: grid;
+  grid-template-columns: 1fr auto;
   align-items: center;
-  gap: var(--s4);
-  padding: var(--s5) var(--inset);
+  gap: var(--s3);
+  padding: var(--s4) var(--inset);
   background: var(--deep);
   border-top: 1px solid #ffffff24;
 }
 
 .over h2 { font-size: clamp(1.375rem, 2.5vw, 1.75rem); }
+.over strong { color: var(--mint); font-size: 0.875rem; }
 
 .crease {
   display: flex;
-  position: relative;
+  flex-wrap: wrap;
+  grid-area: 2 / 1 / auto / -1;
   align-items: center;
-  justify-content: space-between;
-  padding: var(--s1) clamp(0.5rem, 2.2vw, 2rem);
-  border-inline: 4px double #81a392;
-  background: linear-gradient(#567c6c, #567c6c) center / 100% 1px no-repeat;
+  gap: clamp(0.35rem, 1.7vw, 1.25rem);
 }
 
 .crease span {
   display: grid;
   place-items: center;
-  width: clamp(1.875rem, 9vw, 3rem);
-  aspect-ratio: 1;
-  background: var(--deep);
+  height: clamp(1.875rem, 9vw, 3rem);
+  min-width: clamp(1.875rem, 9vw, 3rem);
+  padding-inline: 0.25rem;
   color: var(--mint);
-  border-radius: 50%;
+  border-radius: 3rem;
   border: 1.5px dashed #89ab9b;
-  font-size: clamp(0.95rem, 2.4vw, 1.25rem);
+  font-size: clamp(0.9rem, 2vw, 1.125rem);
   font-weight: var(--bold);
-  transition: background var(--fast);
 }
 
 .crease [data-outcome] {
   color: var(--ink);
   border: 1px solid var(--paper);
   background: var(--paper);
-  animation: var(--arrival) var(--change) ease-out;
 }
 
-.crease [data-outcome='4'], .crease [data-outcome='6'] { background: var(--accent); }
+.crease [data-outcome='4'], .crease [data-outcome='6'] { background: var(--accent); border-color: var(--accent); }
 .crease [data-outcome='W'] { background: var(--error); color: var(--white); }
-
-.extras {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--s2) var(--s4);
-  font-size: 0.875rem;
+.crease [data-outcome='Wd'], .crease [data-outcome^='Nb'] {
   color: var(--accent);
+  border-color: currentColor;
+  background: transparent;
+  font-size: 0.8125rem;
 }
+.new { animation: var(--arrival) var(--change) ease-out; }
 
 @media (min-width: 36rem) {
-  .over {
-    grid-template-columns: auto minmax(0, 1fr);
-    gap: var(--s3) clamp(2rem, 7vw, 6rem);
-    padding-block: var(--s6);
-  }
-  .extras { grid-column: 2; }
-  .crease span { width: clamp(2rem, 5.1vw, 3rem); }
+  .over { grid-template-columns: auto minmax(0, 1fr) auto; gap: var(--inset); padding-block: var(--s5); }
+  .crease { grid-area: auto; }
+  .crease span { height: clamp(2rem, 5.1vw, 3rem); min-width: clamp(2rem, 5.1vw, 3rem); }
 }

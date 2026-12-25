@@ -20,7 +20,8 @@
   letter-spacing: 0.12em;
 }
 
-.kicker { gap: var(--s3); color: var(--accent); }
+.kicker { flex-wrap: wrap; gap: var(--s1) var(--s2); color: var(--accent); letter-spacing: 0.06em; }
+.kicker span { border-left: 1px solid #ffffff66; padding-left: var(--s2); color: var(--mint); }
 
 .kicker::before {
   content: '';
@@ -50,17 +51,17 @@
   flex-wrap: wrap;
   align-items: center;
   margin-top: clamp(1.25rem, 3vw, 2rem);
-  row-gap: var(--s3);
+  gap: var(--s3) clamp(0.875rem, 3vw, 2.5rem);
   font-variant-numeric: tabular-nums;
 }
 
 .stats div {
-  padding-inline: clamp(0.75rem, 4vw, 2.25rem);
-  border-left: 1px solid #ffffff36;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
-.stats div:first-child { padding-left: 0; border: none; }
-.stats div:last-child { padding-right: 0; }
+.stats div:first-child { min-width: min(100%, clamp(6.5rem, 13vw, 10rem)); }
+.stats div:nth-child(2) { min-width: 3rem; }
 
 .stats dt {
   color: var(--mint);
@@ -68,29 +69,19 @@
 }
 
 .stats dd {
-  font: var(--semibold) clamp(2rem, 5vw, 2.75rem)/1 var(--display);
+  font: var(--semibold) clamp(1.75rem, 5vw, 2.75rem)/1 var(--display);
   display: flex;
   align-items: center;
-  min-height: clamp(3rem, 7vw, 4.5rem);
+  min-height: clamp(3.25rem, 7.7vw, 5.25rem);
 }
 
 .stats .score {
   color: var(--accent);
-  font-size: clamp(3rem, 7vw, 4.5rem);
+  font-size: clamp(3.25rem, 7.7vw, 5.25rem);
   font-weight: var(--bold);
-  animation: var(--arrival) var(--change) ease-out;
 }
 
 .slash { font-size: 0.72em; margin: 0 0.1em; }
-
-.visuallyHidden {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
 
 @media (min-width: 36rem) {
   .scene {
@@ -100,7 +91,7 @@
     padding-block: var(--s8);
   }
   .copy { max-width: 58%; }
-  .copy h1 { font-size: clamp(2rem, 5.25vw, 3.75rem); }
+  .copy h1 { font-size: clamp(2rem, 4.6vw, 3.25rem); }
   .details { max-width: 29rem; }
 }
 
@@ -111,4 +102,46 @@
       url('../../assets/stadium.svg');
     padding-block: var(--s10);
   }
+}
+
+.changed { animation: score-change var(--change) ease-out; transform-origin: left; }
+@keyframes score-change { from { transform: scale(1.045); opacity: 0.8; } }
+
+.summary, .players {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s1) var(--s4);
+  color: var(--mint);
+  font-size: clamp(0.8125rem, 1.6vw, 1rem);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.summary {
+  margin-top: var(--s3);
+  padding-top: var(--s3);
+  border-top: 1px solid #ffffff36;
+  color: var(--paper);
+}
+.summary b { color: var(--accent); }
+.stale { color: #ffdea6; font-size: 0.875rem; margin-top: var(--s2); }
+.players, .result {
+  border-top: 1px solid #ffffff24;
+  padding: var(--s3) var(--inset);
+  font-size: 0.8125rem;
+  overflow-wrap: anywhere;
+}
+.players strong { color: var(--paper); }
+.players b { font-weight: var(--semibold); color: var(--white); }
+.result { background: #174839; color: var(--paper); }
+.result b { color: var(--accent); }
+@media (max-width: 23rem) {
+  .kicker { letter-spacing: 0.04em; gap: var(--s1); }
+  .kicker::before { display: none; }
+  .stats { column-gap: 0.75rem; }
+  .stats dt { letter-spacing: 0.02em; }
+}
+
+@media (min-width: 36rem) and (max-width: 42rem) {
+  .kicker::before { display: none; }
+  .kicker { letter-spacing: 0.04em; }
 }

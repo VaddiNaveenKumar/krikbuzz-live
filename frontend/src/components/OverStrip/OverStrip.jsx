@@ -1,44 +1,40 @@
+import { describe } from '../../services/match.js'
 import styles from './OverStrip.module.css'
 
-const labels = {
-  0: 'Dot ball', 1: 'One run', 2: 'Two runs', 3: 'Three runs',
-  4: 'Four', 6: 'Six', W: 'Wicket', Wd: 'Wide', Nb: 'No-ball',
+function marker(ball) {
+  switch (ball.outcome) {
+    case 'WIDE': return 'Wd'
+    case 'NO_BALL': return ball.batRuns ? `Nb+${ball.batRuns}` : 'Nb'
+    case 'WICKET': return 'W'
+    case 'RUNS': return ball.batRuns
+    default: return '?'
+  }
 }
 
-export default function OverStrip({ deliveries = [] }) {
-  const balls = []
-  const extras = []
-  for (const outcome of deliveries) {
-    if (balls.length === 6) break
-    if (outcome === 'Wd' || outcome === 'Nb') {
-      extras.push({ outcome, before: balls.length + 1 })
-    } else {
-      balls.push(outcome)
+export default function OverStrip({ deliveries = [], over, inningsEnded, highlight }) {
+  let legal = 0
+  const slots = []
+  for (const ball of deliveries) {
+    const position = ball.extras ? `Before ball ${legal + 1}` : `Ball ${++legal}`
+    slots.push(
+      <li key={`${ball.matchId}-${ball.seq}`} aria-label={`${position}: ${describe(ball)}`}>
+        <span data-outcome={marker(ball)} className={ball.seq === highlight?.seq ? styles.new : undefined}>
+          {marker(ball)}
+        </span>
+      </li>
+    )
+  }
+  if (!inningsEnded) {
+    for (let i = legal + 1; i <= 6; i++) {
+      slots.push(<li key={i} aria-label={`Ball ${i}: pending`}><span aria-hidden="true">–</span></li>)
     }
   }
-
+  const runs = deliveries.reduce((total, ball) => total + ball.batRuns + ball.extras, 0)
   return (
     <section className={styles.over} aria-labelledby="over-title">
-      <h2 id="over-title">Current over</h2>
-      <ol className={styles.crease} aria-label="Legal deliveries">
-        {Array.from({ length: 6 }, (_, index) => {
-          const outcome = balls[index]
-          return (
-            <li key={index} aria-label={`Ball ${index + 1}: ${labels[outcome] ?? 'pending'}`}>
-              <span key={outcome} data-outcome={outcome} aria-hidden={outcome == null}>
-                {outcome ?? '–'}
-              </span>
-            </li>
-          )
-        })}
-      </ol>
-      {extras.length > 0 && (
-        <ul className={styles.extras} aria-label="Extras">
-          {extras.map(({ outcome, before }, index) => (
-            <li key={index}>{labels[outcome]} before ball {before}</li>
-          ))}
-        </ul>
-      )}
+      <h2 id="over-title">{over ? `Over ${over}` : 'Current over'}</h2>
+      <ol className={styles.crease} aria-label="Current over deliveries">{slots}</ol>
+      {over && <strong>{runs} {runs === 1 ? 'run' : 'runs'}</strong>}
     </section>
   )
 }

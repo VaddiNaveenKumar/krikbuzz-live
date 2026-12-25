@@ -2,7 +2,9 @@
 
 A Spring Boot MVC backend runs a continuous cricket demo, persists each ball in
 PostgreSQL and serves ordered REST and raw WebSocket replay. The React match centre
-still uses only the health check. Its scorecard and commentary remain empty.
+follows the simulated `demo` match, including the current over, chase, results
+and up to 30 recent deliveries. The header shows feed status. During recovery
+the previous score stays visible and Retry starts an immediate attempt.
 
 Use JDK 21 and Node.js 24 LTS (24.15 or later in the 24.x series) with npm.
 
@@ -33,11 +35,13 @@ Start the frontend in a second PowerShell window from the repository root.
 
 ```powershell
 Set-Location .\frontend
-npm install
-npm run dev
+npm ci # first setup or after a lockfile change
+npm run dev -- --host 127.0.0.1 --port 5173 --strictPort
 ```
 
-Open the URL Vite prints, usually [localhost:5173](http://localhost:5173/).
+Open [127.0.0.1:5173](http://127.0.0.1:5173/). To check the production build locally,
+stop that dev command with Ctrl+C, run `npm run build` and then
+`npm run preview -- --host 127.0.0.1 --port 5173 --strictPort`.
 Vite proxies `/api` and `/ws`. Same-origin sockets and the localhost and 127.0.0.1
 Vite origins on port 5173 work by default. Set `KRIKBUZZ_ALLOWED_ORIGINS` to a
 comma-separated replacement list of exact origins for other ports or deployments.
@@ -74,7 +78,8 @@ Run `npm run test:run`, `npm run lint` and `npm run build` from `frontend`.
 Both reads default to cursor 0. Invalid or repeated cursors return 400, unknown
 matches 404. A missing, blank or repeated socket match ID returns 400. Browser
 origin rejection returns 403. There is no public write API. Admin simulation,
-roles, predictions, chat and AI commentary are pending.
+authentication, roles, predictions, leaderboard, chat, AI commentary and Ask
+the Match are pending. The feed summarizes recorded outcomes and player IDs.
 
 One example ball, shared by all three reads, shows a wide opening the over.
 
@@ -96,10 +101,4 @@ One example ball, shared by all three reads, shows a wide opening the over.
 or `"tie"`. Only pre-V2 rows have an unknown recording time (`null`).
 See [architecture](ARCHITECTURE.md) for recovery and scaling limits.
 
-## AI usage log
 
-- Step 01 — Codex assisted with backend setup, health endpoint implementation and API contract testing.
-- Step 02 — Codex assisted with the React match centre, responsive design, health integration and frontend testing.
-- Step 03 — Codex implemented in-memory scoring and replay, wrote JUnit regression tests and ran the backend checks.
-- Step 04 — Codex added JDBC persistence, Flyway and Docker setup and ran PostgreSQL restart, rollback and concurrency tests.
-- Step 05 — Codex implemented the demo, V2 migration, replay and socket fan-out, wrote tests and ran local checks. No deployed performance claim.

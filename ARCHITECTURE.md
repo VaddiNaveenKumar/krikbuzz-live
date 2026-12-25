@@ -1,14 +1,40 @@
 # Krikbuzz Live architecture
 
-The React app in `frontend/` renders the header, scoreboard, current over and
-ball-by-ball feed. The header checks API availability on mount and on retry.
-The scoreboard and feed take separate props and currently show empty states.
+## React match centre
+
+`App` consumes `useLiveMatch`. One effect owns a `liveFeed.subscribe` session.
+The session holds the latest immutable state between React renders. Its
+`match.lastSeq` is the only applied cursor. `services/match.js` validates wire
+objects and transforms them into the next state.
+
+1. Select `demo` from `/api/matches`. Install the snapshot whole. Seed the list
+   from `currentOver` and request history after `max(0, lastSeq - 24)` if needed.
+   Only merge missing demo rows through the original cursor. Keep 30 newest
+   rows and remember a seen result separately across game changes.
+2. Open a same-origin raw socket at `/ws?matchId=demo&since=lastSeq`. Read a
+   fresh snapshot after upgrade to include commits during the handshake. Live
+   requires both a valid new frame and contiguous progress through that mark.
+   Suppress delivery announcements and score accents until then.
+3. Ignore malformed, unrelated and old frames. Apply exactly the next sequence,
+   using its post-ball totals. Reset the strip on a new over or innings. Balls
+   lack `oversLimit`, so the demo transition uses the simulator rule in
+   `applyBall`. Chase arithmetic uses legal balls. A result ends the calculation.
+4. On gaps, closes, errors or 12 seconds without progress, retire the socket.
+   Retry with jittered exponential delay capped at 30 seconds. Offline waits
+   for online or Retry. Returning to a visible tab rechecks the match. Each
+   reconnect reads a new snapshot before subscribing from the applied cursor.
+   A lower server cursor replaces the session history. Otherwise replay every
+   missed event. The server supplies no generation ID to distinguish a reset
+   that has already overtaken the client. An absent demo retries with backoff.
+5. Retirement aborts the attempt's requests, cancels the timer and invalidates
+   its callbacks before closing. Unmount also removes browser listeners.
+   There is no concurrent periodic REST refresh.
 
 ## Local health request
 
 ```mermaid
 flowchart LR
-    Header --> useApiHealth --> checkHealth
+    useLiveMatch --> useApiHealth --> checkHealth
     checkHealth -->|GET /api/health| Vite
     Vite -->|Port 8080| MVC[Spring MVC]
     MVC --> Controller["HealthController.health()"]
@@ -17,9 +43,10 @@ flowchart LR
 ```
 
 `KrikbuzzLiveApplication` starts embedded Tomcat in `backend/`. Jackson serializes
-the controller's map as `{"status":"ok"}`. The hook updates the connection label.
-Vite proxies `/api` and supports WebSocket upgrade on `/ws`. The UI has no feed
-subscription yet. A reverse proxy must forward both paths, preserve the public
+the controller's map as `{"status":"ok"}`. This diagnostic runs at mount and on
+manual retry. Only the feed session controls the connection label.
+Vite proxies `/api` and supports WebSocket upgrade on `/ws`.
+A reverse proxy must forward both paths, preserve the public
 host and scheme or configure the public origin explicitly, and allow upgrades.
 
 `HealthContractTest` checks the HTTP contract on a random port. Vitest and React

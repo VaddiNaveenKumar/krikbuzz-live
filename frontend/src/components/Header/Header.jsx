@@ -1,24 +1,19 @@
 import { useEffect, useRef } from 'react'
 import { RefreshCw } from 'lucide-react'
-import { useApiHealth } from '../../hooks/useApiHealth.js'
 import styles from './Header.module.css'
 
-const labels = {
-  checking: 'Connecting…',
-  available: 'API connected',
-  unavailable: 'Server unavailable',
-}
-
-export default function Header() {
-  const { status, retry, retrying } = useApiHealth()
+export default function Header({ status, retry, busy, retryable, health }) {
   const statusRef = useRef(null)
   const retryFocused = useRef(false)
+  const failed = status === 'Offline' || status === 'Server unavailable'
+  const tone = status === 'Live' ? 'available' : failed ? 'unavailable' : 'checking'
 
   useEffect(() => {
-    if (status === 'available' && retryFocused.current) {
+    if (!retryable && retryFocused.current) {
       statusRef.current.focus()
+      retryFocused.current = false
     }
-  }, [status])
+  }, [retryable])
 
   return (
     <header className={styles.header}>
@@ -28,21 +23,15 @@ export default function Header() {
           <span>Krikbuzz <em>Live</em></span>
         </div>
         <div className={styles.connection}>
-          <span
-            ref={statusRef}
-            tabIndex={-1}
-            role="status"
-            aria-live="polite"
-            className={styles[status]}
-          >
-            <span key={status} className={styles.dot} aria-hidden="true" />
-            {labels[status]}
+          <span ref={statusRef} tabIndex={-1} role="status" aria-live="polite"
+            aria-label={status} className={styles[tone]}>
+            <span className={styles.dot} aria-hidden="true" title={`API health check · ${health}`} />
+            {status}
           </span>
-          {(status === 'unavailable' || retrying) && (
+          {retryable && (
             <button
-              type="button"
-              aria-disabled={retrying}
-              onClick={retrying ? undefined : retry}
+              type="button" aria-disabled={busy}
+              onClick={busy ? undefined : retry}
               onFocus={() => { retryFocused.current = true }}
               onBlur={() => { retryFocused.current = false }}
             >
