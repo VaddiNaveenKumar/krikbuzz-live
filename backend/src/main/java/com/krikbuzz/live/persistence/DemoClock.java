@@ -24,6 +24,6 @@ class DemoClock {
 	// Spring logs a failed scheduled invocation and continues on the next fixed-rate tick.
 	@Scheduled(fixedRate = 2000)
 	void tick() {
-		simulator.tick(DemoSimulator.Outcome.draw());
+		simulator.tick();
 	}
 }

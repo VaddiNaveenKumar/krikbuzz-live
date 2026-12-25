@@ -130,6 +130,8 @@ test('successful recovery respects focus moved away during the request', async (
   render(<><App /><button>Next</button></>)
   await user.click(await screen.findByRole('button', { name: 'Retry' }))
   await user.tab()
+  expect(screen.getByRole('button', { name: 'Sign in' })).toHaveFocus()
+  await user.tab()
   const next = screen.getByRole('button', { name: 'Next' })
   expect(next).toHaveFocus()
   pending.resolve(Response.json({ matches: [] }))

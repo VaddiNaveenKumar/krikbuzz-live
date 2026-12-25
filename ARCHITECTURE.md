@@ -30,6 +30,39 @@ objects and transforms them into the next state.
    its callbacks before closing. Unmount also removes browser listeners.
    There is no concurrent periodic REST refresh.
 
+## Accounts and authorization
+
+`Header` owns a separate `Account` component. Its native dialog aborts pending
+requests on dismissal. A generation counter ignores outdated logout responses.
+The token stays in React memory and is sent only to the same-origin logout
+endpoint. A local timer clears idle UI state. PostgreSQL enforces expiry.
+A 401 clears the affected session, a 403 retains it, and an unreachable
+logout clears local state with a warning. Public match traffic never depends
+on the dialog or token.
+
+V3 adds `users` and `fan_sessions`. `Accounts` validates inputs, normalizes
+email with `Locale.ROOT` and hashes passwords with Spring's Argon2id encoder
+outside the transaction. The signup transaction inserts a fan and its first
+session together. Only a conflict on the named email constraint maps to 409.
+Login compares with a dummy hash for unknown addresses. Each successful login
+issues an independent 32-byte random URL-safe token. Only its SHA-256 digest
+is stored with the user ID and timestamps. Startup removes expired rows.
+
+`SecurityConfig` uses stateless Spring Security Bearer processing. A local
+opaque-token lookup joins each unexpired session to the current user role.
+This costs one DB read but makes revocation and role changes effective on
+the next request. Only the API is exempt from CSRF checks because it uses
+explicit headers and no ambient cookie credentials. Public GETs and auth
+entry points stay open. Other mutations require explicit authorization.
+Use HTTPS and rate limits before exposing accounts beyond local development.
+
+After the admin check, `MatchController` calls the same transactional
+`DemoSimulator.tick()` as the internal clock. Both serialize on the match
+row before drawing and applying the delivery. The controller fetches only
+the committed sequence returned by that tick. The existing dispatcher alone
+publishes the ball. A second POST adds another ball, so a timed-out client
+should check history before retrying.
+
 ## Local health request
 
 ```mermaid

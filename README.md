@@ -55,6 +55,43 @@ No development database or password is required. For the focused suite run
 
 Run `npm run test:run`, `npm run lint` and `npm run build` from `frontend`.
 
+## Accounts and simulation
+
+Guests can watch without signing in. For a local reviewer login, choose **Sign in**
+then **Create account**. Use a disposable address under `example.test` and a
+unique test password. Sign out and sign back in with those details. No email
+is sent. A hosted reviewer account is still pending.
+
+| POST | Body | Success | Other responses |
+| --- | --- | --- | --- |
+| `/api/auth/signup` | JSON with `name`, `email`, `password` | 200, token and fan user | 400 invalid, 409 duplicate |
+| `/api/auth/login` | JSON with `email`, `password` | 200, token and user | 400 invalid, 401 incorrect credentials |
+| `/api/auth/logout` | None, Bearer header | 204, current session revoked | 401 invalid session |
+| `/api/matches/demo/simulate` | None or `{}`, admin Bearer header | 200, one committed ball | 400 invalid body, 401 invalid session, 403 fan, 404 unknown match |
+
+The user object contains `id`, `name`, `email` and `role`. Signup ignores role
+claims. Trimmed names allow 1–80 characters. Emails use a lowercased ASCII
+address with a dotted domain (254 characters, 64 before @). Passwords must be
+nonblank and 8–128 characters, with spaces preserved. String limits use Java
+UTF-16 units. Pass `Authorization: Bearer <token>` only on protected requests.
+The browser holds the 24-hour token in memory. Reloading signs out locally.
+Use **Sign out** to revoke it on the server.
+
+For an optional first admin, set `KRIKBUZZ_ADMIN_EMAIL` and
+`KRIKBUZZ_ADMIN_PASSWORD` in the **backend shell only** before starting Spring.
+Use `Read-Host -AsSecureString` and the same conversion as the database example.
+After creation, stop that server, run the following and restart it.
+
+```powershell
+Remove-Item Env:KRIKBUZZ_ADMIN_EMAIL, Env:KRIKBUZZ_ADMIN_PASSWORD
+.\mvnw.cmd spring-boot:run
+```
+
+Omit both for ordinary startup. Partial configuration or an existing fan at
+the address fails startup. A repeat seed leaves the original admin password
+unchanged. Simulation is API-only and adds one delivery alongside the clock.
+Only `demo` is supported. Never put credentials in frontend variables.
+
 ## Anonymous reads
 
 `GET http://localhost:8080/api/health` returns `200 OK` with the following JSON body.
@@ -77,9 +114,8 @@ Run `npm run test:run`, `npm run lint` and `npm run build` from `frontend`.
 
 Both reads default to cursor 0. Invalid or repeated cursors return 400, unknown
 matches 404. A missing, blank or repeated socket match ID returns 400. Browser
-origin rejection returns 403. There is no public write API. Admin simulation,
-authentication, roles, predictions, leaderboard, chat, AI commentary and Ask
-the Match are pending. The feed summarizes recorded outcomes and player IDs.
+origin rejection returns 403. Predictions, leaderboard, chat, AI commentary
+and Ask the Match are pending. The feed summarizes recorded outcomes and player IDs.
 
 One example ball, shared by all three reads, shows a wide opening the over.
 
@@ -100,5 +136,3 @@ One example ball, shared by all three reads, shows a wide opening the over.
 `score` includes the event. The last ball of a chase carries a winner team ID
 or `"tie"`. Only pre-V2 rows have an unknown recording time (`null`).
 See [architecture](ARCHITECTURE.md) for recovery and scaling limits.
-
-

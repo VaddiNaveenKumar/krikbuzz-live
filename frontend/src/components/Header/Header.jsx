@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { RefreshCw } from 'lucide-react'
+import Account from '../Account/Account.jsx'
 import styles from './Header.module.css'
 
 export default function Header({ status, retry, busy, retryable, health }) {
@@ -39,6 +40,7 @@ export default function Header({ status, retry, busy, retryable, health }) {
             </button>
           )}
         </div>
+        <Account />
       </div>
     </header>
   )

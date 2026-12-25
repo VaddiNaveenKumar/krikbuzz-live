@@ -1,0 +1,70 @@
+.account, .trigger, .top, .top button {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+}
+
+.account {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  font-size: 0.875rem;
+  margin-left: var(--s2);
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}
+
+.account > span { max-width: min(16rem, 100%); font-weight: var(--semibold); }
+.account > p { flex-basis: 100%; text-align: right; }
+
+.account button {
+  font-weight: var(--bold);
+  min-height: 44px;
+  border-radius: var(--s2);
+  color: var(--green);
+  background: transparent;
+  border: none;
+}
+
+.account .trigger {
+  padding-inline: var(--s3);
+  border: 1px solid var(--green);
+  white-space: nowrap;
+}
+.trigger:hover, .top button:hover { background: var(--line); }
+
+.modal {
+  background: var(--surface);
+  border: 0;
+  border-radius: var(--radius);
+  padding: clamp(1rem, 5vw, 2rem);
+  color: var(--ink);
+  width: min(25rem, 100% - 2 * var(--gutter));
+  max-height: calc(100dvh - 2rem);
+  box-shadow: 0 1rem 4rem #05241f42;
+}
+.modal::backdrop { background: #05241f99; }
+.top { justify-content: space-between; margin-bottom: var(--s4); }
+.top h2 { font-size: 2rem; }
+.top button { width: 44px; justify-content: center; }
+.modal form { display: grid; gap: var(--s4); }
+.modal label { display: grid; min-width: 0; gap: var(--s1); font-weight: var(--bold); }
+.modal input {
+  min-width: 0;
+  width: 100%;
+  padding: var(--s3);
+  font: var(--medium) 1rem var(--body);
+  color: var(--ink);
+  border: 1px solid var(--muted);
+  border-radius: var(--s2);
+  background: var(--white);
+}
+.modal small { margin-top: -0.75rem; color: var(--muted); }
+.modal input[aria-invalid] { border-color: var(--error); }
+.account [role='alert'] { color: var(--error); }
+.modal .submit { color: var(--accent); background: var(--ink); font-size: 1rem; }
+.modal .submit:hover { background: var(--green); }
+.modal button[aria-disabled='true'] { cursor: progress; }
+.switch { width: 100%; margin-top: var(--s2); text-decoration: underline; }
+@media (max-width: 36rem) {
+  .account { margin-left: auto; }
+}

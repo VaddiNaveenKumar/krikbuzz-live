@@ -175,8 +175,8 @@ class LiveFeedTest extends PostgresTestSupport {
 			rejected("matchId=empty&since=" + bad, 400, null);
 		}
 		assertEquals(404, request("/unknown/balls", "GET").statusCode());
-		assertEquals(404, request("/empty/simulate", "POST").statusCode());
-		assertEquals(404, request("/demo/simulate", "POST").statusCode());
+		assertEquals(401, request("/empty/simulate", "POST").statusCode());
+		assertEquals(401, request("/demo/simulate", "POST").statusCode());
 		rejected("matchId=empty&since=1", 409, null);
 		rejected("matchId=absent", 404, null);
 		rejected("since=0", 400, null);

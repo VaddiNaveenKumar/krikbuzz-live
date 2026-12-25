@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.NoSuchElementException;
 import java.util.OptionalInt;
 import java.util.concurrent.ThreadLocalRandom;
+import java.util.function.Supplier;
 
 import com.krikbuzz.live.scoring.Delivery;
 import com.krikbuzz.live.scoring.Score;
@@ -54,7 +55,15 @@ public class DemoSimulator {
 		}
 	}
 
+	public Score tick() {
+		return advance(Outcome::draw);
+	}
+
 	public Score tick(Outcome draw) {
+		return advance(() -> draw);
+	}
+
+	private Score advance(Supplier<Outcome> draw) {
 		var cursor = repository.cursor(ID, true);
 		var score = matches.rebuild(ID, cursor);
 		long ordinal = repository.ordinal(ID, cursor.inningsId());
@@ -64,7 +73,7 @@ public class DemoSimulator {
 			var target = next.innings() == 2 ? OptionalInt.of(Math.incrementExact(score.runs())) : OptionalInt.empty();
 			score = matches.openNext(ID, cursor.inningsId(), "game-" + next.game() + "-" + next.innings(), OVERS, target);
 		}
-		var play = nextPlay(score, Feed.Round.of(ordinal), draw);
+		var play = nextPlay(score, Feed.Round.of(ordinal), draw.get());
 		return matches.append(ID, score.innings().inningsId(), play.striker(), play.bowler(),
 				play.outcome().kind(), play.outcome().runs());
 	}

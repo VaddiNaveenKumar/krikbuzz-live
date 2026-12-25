@@ -17,6 +17,8 @@ public abstract class PostgresTestSupport {
 	// Override both connections so local development settings cannot select the test database.
 	protected static Map<String, String> databaseProperties() {
 		return Map.of(
+				"KRIKBUZZ_ADMIN_EMAIL", "",
+				"KRIKBUZZ_ADMIN_PASSWORD", "",
 				"krikbuzz.demo.enabled", "false",
 				"spring.datasource.url", POSTGRES.getJdbcUrl(),
 				"spring.datasource.username", POSTGRES.getUsername(),
