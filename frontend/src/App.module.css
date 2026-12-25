@@ -1,0 +1,9 @@
+.centre {
+  max-width: calc(var(--content) + 2 * var(--gutter));
+  margin: auto;
+  padding: clamp(1.25rem, 3vw, 2.5rem) var(--gutter) var(--s10);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(1.75rem, 3vw, 2.5rem);
+  animation: var(--arrival) var(--enter) ease-out;
+}

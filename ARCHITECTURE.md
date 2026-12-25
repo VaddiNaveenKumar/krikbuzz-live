@@ -1,22 +1,25 @@
 # Krikbuzz Live architecture
 
-The Spring Boot application lives in `backend/`. `KrikbuzzLiveApplication` starts
-embedded Tomcat and loads `HealthController` from the `health` package.
+The React app in `frontend/` renders the header, scoreboard, current over and
+ball-by-ball feed. The header checks API availability on mount and on retry.
+The scoreboard and feed take separate props and currently show empty states.
 
-## Health request
+## Local health request
 
 ```mermaid
 flowchart LR
-    Client -->|GET /api/health| MVC[Spring MVC]
+    Header --> useApiHealth --> checkHealth
+    checkHealth -->|GET /api/health| Vite
+    Vite -->|Port 8080| MVC[Spring MVC]
     MVC --> Controller["HealthController.health()"]
     Controller -->|Map| Jackson
-    Jackson -->|200 OK, application/json| Client
+    Jackson -->|200 OK, JSON via Vite| checkHealth
 ```
 
-Spring MVC uses Jackson to serialize the controller's map as `{"status":"ok"}`.
+`KrikbuzzLiveApplication` starts embedded Tomcat in `backend/`. Jackson serializes
+the controller's map as `{"status":"ok"}`. The hook updates the connection label.
+Vite proxies `/api` in development and reserves `/ws`. No match stream is open.
+Production hosting must route API requests separately.
 
-## Testing
-
-`HealthContractTest` starts the application on a random port and sends an
-unauthenticated HTTP request. It checks for status 200, the `application/json`
-media type and an exact match of the JSON object using JSONAssert in strict mode.
+`HealthContractTest` checks the HTTP contract on a random port. Vitest and React
+Testing Library use mocked requests to test the UI and request lifecycle.

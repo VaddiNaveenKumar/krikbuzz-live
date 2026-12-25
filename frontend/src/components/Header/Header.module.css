@@ -1,0 +1,77 @@
+.header { border-bottom: 1px solid var(--line); }
+
+.inner, .brand, .connection, .connection span[role], .connection button {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+}
+
+.inner {
+  max-width: var(--content);
+  margin: 0 auto;
+  padding: var(--s3) 0;
+  min-height: clamp(4rem, 7vw, 5.25rem);
+  width: calc(100% - 2 * var(--gutter));
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+
+.brand {
+  gap: var(--s1);
+  font: italic 800 clamp(1.55rem, 4vw, 2.125rem)/1 var(--display);
+  color: var(--ink);
+  letter-spacing: -0.025em;
+  white-space: nowrap;
+}
+
+.brand em { color: var(--green); }
+.brand img { width: clamp(2rem, 5vw, 3rem); height: auto; }
+
+.connection {
+  font-size: clamp(var(--small), 1.5vw, 0.9rem);
+  font-weight: var(--semibold);
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  margin-left: auto;
+  column-gap: var(--s4);
+}
+
+.connection span[role] { transition: color var(--change); }
+.checking { color: var(--warning); }
+.available { color: var(--green); }
+.unavailable { color: var(--error); }
+
+.dot {
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 0 4px color-mix(in srgb, currentColor 12%, transparent);
+  margin-inline: var(--s1);
+}
+
+.available .dot { color: var(--positive); }
+.checking .dot { animation: check 1s ease-in-out infinite alternate; }
+@keyframes check { to { opacity: 0.45; } }
+
+.connection button {
+  justify-content: center;
+  background: var(--ink);
+  color: var(--white);
+  border: 0;
+  border-radius: var(--s2);
+  min-height: 44px;
+  padding-inline: var(--s4);
+  transition: background var(--fast), transform var(--fast);
+}
+
+.connection button[aria-disabled='true'] { background: var(--muted); cursor: progress; }
+.connection button[aria-disabled='false']:hover { background: var(--green); }
+.connection button[aria-disabled='false']:active { transform: scale(0.96); }
+
+@media (max-width: 27rem) {
+  .connection:has(button) {
+    flex-basis: 100%;
+    justify-content: space-between;
+  }
+}

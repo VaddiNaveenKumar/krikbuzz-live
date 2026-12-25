@@ -1,8 +1,8 @@
 # Krikbuzz Live
 
-Krikbuzz Live is a Spring Boot backend for a cricket match centre. Its health endpoint reports whether the server is responding.
+A responsive cricket match centre with a React frontend and Spring Boot health check. The scorecard and commentary are empty until match data is available.
 
-Requires Java 21 (JDK).
+Use JDK 21 and Node.js 24 LTS (24.15 or later in the 24.x series) with npm.
 
 ## Run locally
 
@@ -13,12 +13,20 @@ Set-Location .\backend
 .\mvnw.cmd spring-boot:run
 ```
 
-Run the automated tests from the repository root in a separate PowerShell window.
+Start the frontend in a second PowerShell window from the repository root.
 
 ```powershell
-Set-Location .\backend
-.\mvnw.cmd clean verify
+Set-Location .\frontend
+npm install
+npm run dev
 ```
+
+Open the URL Vite prints, usually [localhost:5173](http://localhost:5173/).
+
+## Tests
+
+Run `.\mvnw.cmd clean verify` from `backend`.
+Run `npm run test:run`, `npm run lint` and `npm run build` from `frontend`.
 
 ## Health endpoint
 
@@ -30,4 +38,5 @@ Set-Location .\backend
 
 ## AI usage log
 
-Step 01 — Codex assisted with backend setup, health endpoint implementation and API contract testing.
+- Step 01 — Codex assisted with backend setup, health endpoint implementation and API contract testing.
+- Step 02 — Codex assisted with the React match centre, responsive design, health integration and frontend testing.

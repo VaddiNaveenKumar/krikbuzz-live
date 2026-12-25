@@ -1,0 +1,114 @@
+.board {
+  border-radius: var(--radius);
+  background: var(--ink);
+  color: var(--paper);
+  overflow: hidden;
+}
+
+.scene {
+  /* Reserve the lower half-width for the 2:1 stadium artwork. */
+  background: url('../../assets/stadium.svg') right bottom / 100% auto no-repeat;
+  padding: var(--s6) var(--inset) 50%;
+}
+
+.kicker, .stats dt {
+  display: flex;
+  align-items: center;
+  font-size: var(--small);
+  font-weight: var(--bold);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+
+.kicker { gap: var(--s3); color: var(--accent); }
+
+.kicker::before {
+  content: '';
+  width: 1.25rem;
+  height: 0.9rem;
+  transform: skew(-20deg);
+  background: repeating-linear-gradient(90deg, currentColor 0 22%, transparent 22% 39%);
+}
+
+.copy h1 {
+  margin: var(--s3) 0 var(--s2);
+  font-size: clamp(2rem, 8.7vw, 3.75rem);
+  font-weight: var(--bold);
+  letter-spacing: -0.015em;
+  line-height: 1.03;
+}
+
+.details {
+  text-wrap: balance;
+  color: #d2e2d8;
+  font-size: clamp(0.875rem, 1.7vw, 1.0625rem);
+  overflow-wrap: anywhere;
+}
+
+.stats {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-top: clamp(1.25rem, 3vw, 2rem);
+  row-gap: var(--s3);
+  font-variant-numeric: tabular-nums;
+}
+
+.stats div {
+  padding-inline: clamp(0.75rem, 4vw, 2.25rem);
+  border-left: 1px solid #ffffff36;
+}
+
+.stats div:first-child { padding-left: 0; border: none; }
+.stats div:last-child { padding-right: 0; }
+
+.stats dt {
+  color: var(--mint);
+  letter-spacing: 0.08em;
+}
+
+.stats dd {
+  font: var(--semibold) clamp(2rem, 5vw, 2.75rem)/1 var(--display);
+  display: flex;
+  align-items: center;
+  min-height: clamp(3rem, 7vw, 4.5rem);
+}
+
+.stats .score {
+  color: var(--accent);
+  font-size: clamp(3rem, 7vw, 4.5rem);
+  font-weight: var(--bold);
+  animation: var(--arrival) var(--change) ease-out;
+}
+
+.slash { font-size: 0.72em; margin: 0 0.1em; }
+
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (min-width: 36rem) {
+  .scene {
+    background-size: 100% 100%, 61% auto;
+    background-image: linear-gradient(90deg, var(--ink) 56%, transparent 78%),
+      url('../../assets/stadium.svg');
+    padding-block: var(--s8);
+  }
+  .copy { max-width: 58%; }
+  .copy h1 { font-size: clamp(2rem, 5.25vw, 3.75rem); }
+  .details { max-width: 29rem; }
+}
+
+@media (min-width: 56rem) {
+  .scene {
+    background-size: 100% 100%, 62% auto;
+    background-image: linear-gradient(90deg, var(--ink) 50%, transparent 72%),
+      url('../../assets/stadium.svg');
+    padding-block: var(--s10);
+  }
+}
