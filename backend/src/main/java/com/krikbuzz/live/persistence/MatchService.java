@@ -23,7 +23,7 @@ public class MatchService {
 	public Score create(String matchId, String inningsId, int oversLimit, OptionalInt target) {
 		Innings first = new Innings(matchId, inningsId, 0, oversLimit, target);
 		repository.createMatch(first);
-		repository.insertInnings(first);
+		repository.insertInnings(first, target.isPresent() ? 2 : 1);
 		return Score.start(first);
 	}
 
@@ -33,7 +33,7 @@ public class MatchService {
 			throw new IllegalStateException("Current innings is still open");
 		}
 		Innings next = new Innings(matchId, nextId, cursor.lastSeq(), oversLimit, target);
-		repository.insertInnings(next);
+		repository.insertInnings(next, Math.incrementExact(repository.ordinal(matchId, expectedInningsId)));
 		repository.switchInnings(next);
 		return Score.start(next);
 	}
@@ -45,7 +45,7 @@ public class MatchService {
 		long seq = Math.incrementExact(cursor.lastSeq());
 		Delivery ball = new Delivery(matchId, inningsId, seq, strikerId, bowlerId, kind, batRuns);
 		Score after = before.apply(ball);
-		repository.insertDelivery(ball);
+		repository.insertDelivery(ball, after);
 		repository.advance(matchId, seq);
 		return after;
 	}
@@ -63,7 +63,7 @@ public class MatchService {
 		return rebuild(matchId, repository.cursor(matchId, false));
 	}
 
-	private Score rebuild(String matchId, MatchRepository.Cursor cursor) {
+	Score rebuild(String matchId, MatchRepository.Cursor cursor) {
 		Innings innings = repository.innings(matchId, cursor.inningsId());
 		var events = repository.inningsDeliveries(matchId, cursor.inningsId());
 		Score score = Score.start(innings).replay(events);

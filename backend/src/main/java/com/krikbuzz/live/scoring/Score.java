@@ -128,14 +128,22 @@ public record Score(Innings innings, int legalBalls, int wickets, int wides, int
 	}
 
 	public String overs() {
+		return overs(legalBalls);
+	}
+
+	public static String overs(int legalBalls) {
 		return legalBalls / BALLS_PER_OVER + "." + legalBalls % BALLS_PER_OVER;
 	}
 
 	public String runRate() {
+		return runRate(runs(), legalBalls);
+	}
+
+	public static String runRate(int runs, int legalBalls) {
 		if (legalBalls == 0) {
 			return "0.00";
 		}
-		return BigDecimal.valueOf((long) runs() * BALLS_PER_OVER)
+		return BigDecimal.valueOf((long) runs * BALLS_PER_OVER)
 				.divide(BigDecimal.valueOf(legalBalls), 2, RoundingMode.HALF_UP).toPlainString();
 	}
 

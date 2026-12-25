@@ -6,6 +6,7 @@ import java.util.OptionalInt;
 
 import com.krikbuzz.live.scoring.Delivery;
 import com.krikbuzz.live.scoring.Innings;
+import com.krikbuzz.live.scoring.Score;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Repository;
@@ -15,7 +16,7 @@ class MatchRepository {
 
 	record Cursor(String inningsId, long lastSeq) {}
 
-	private static final RowMapper<Delivery> DELIVERY = (row, index) -> new Delivery(
+	static final RowMapper<Delivery> DELIVERY = (row, index) -> new Delivery(
 			row.getString("match_id"), row.getString("innings_id"), row.getLong("seq"),
 			row.getString("striker_id"), row.getString("bowler_id"),
 			Delivery.Kind.valueOf(row.getString("outcome")), row.getInt("bat_runs"));
@@ -31,11 +32,11 @@ class MatchRepository {
 				first.matchId(), first.inningsId()));
 	}
 
-	void insertInnings(Innings innings) {
+	void insertInnings(Innings innings, long ordinal) {
 		checkWrite(jdbc.update("""
-				INSERT INTO innings (match_id, innings_id, starting_seq, overs_limit, target)
-				VALUES (?, ?, ?, ?, ?)
-				""", innings.matchId(), innings.inningsId(), innings.startingSeq(), innings.oversLimit(),
+				INSERT INTO innings (match_id, innings_id, ordinal, starting_seq, overs_limit, target)
+				VALUES (?, ?, ?, ?, ?, ?)
+				""", innings.matchId(), innings.inningsId(), ordinal, innings.startingSeq(), innings.oversLimit(),
 				innings.target().isPresent() ? innings.target().getAsInt() : null));
 	}
 
@@ -47,6 +48,11 @@ class MatchRepository {
 			throw new NoSuchElementException("Unknown match " + matchId);
 		}
 		return rows.getFirst();
+	}
+
+	long ordinal(String matchId, String inningsId) {
+		return jdbc.queryForObject("SELECT ordinal FROM innings WHERE match_id = ? AND innings_id = ?",
+				Long.class, matchId, inningsId);
 	}
 
 	Innings innings(String matchId, String inningsId) {
@@ -71,12 +77,14 @@ class MatchRepository {
 				""", DELIVERY, matchId, since);
 	}
 
-	void insertDelivery(Delivery ball) {
+	void insertDelivery(Delivery ball, Score after) {
 		checkWrite(jdbc.update("""
-				INSERT INTO deliveries (match_id, innings_id, seq, striker_id, bowler_id, outcome, bat_runs)
-				VALUES (?, ?, ?, ?, ?, ?, ?)
+				INSERT INTO deliveries (match_id, innings_id, seq, striker_id, bowler_id, outcome, bat_runs,
+					total_runs, wickets, legal_balls, started_over, recorded_at_ms)
+				VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 				""", ball.matchId(), ball.inningsId(), ball.seq(), ball.strikerId(), ball.bowlerId(),
-				ball.kind().name(), ball.batRuns()));
+				ball.kind().name(), ball.batRuns(), after.runs(), after.wickets(), after.legalBalls(),
+				after.startedOver(), System.currentTimeMillis()));
 	}
 
 	void advance(String matchId, long seq) {
