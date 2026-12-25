@@ -1,6 +1,9 @@
 # Krikbuzz Live
 
-A responsive cricket match centre with a React frontend and Spring Boot health check. The scorecard and commentary are empty until match data is available.
+A responsive cricket match centre with a React frontend and Spring Boot health check.
+
+The Java backend scores and replays one innings in memory. Delivery storage, the
+simulator and live updates are pending, so the scorecard and commentary remain empty.
 
 Use JDK 21 and Node.js 24 LTS (24.15 or later in the 24.x series) with npm.
 
@@ -40,3 +43,4 @@ Run `npm run test:run`, `npm run lint` and `npm run build` from `frontend`.
 
 - Step 01 — Codex assisted with backend setup, health endpoint implementation and API contract testing.
 - Step 02 — Codex assisted with the React match centre, responsive design, health integration and frontend testing.
+- Step 03 — Codex implemented in-memory scoring and replay, wrote JUnit regression tests and ran the backend checks.
