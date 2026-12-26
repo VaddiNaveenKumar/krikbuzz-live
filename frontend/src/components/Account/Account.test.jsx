@@ -184,6 +184,54 @@ test('typing, signing in and signing out preserve focus, input and the same live
   expect(sockets).toHaveLength(1)
 })
 
+test('an empty demo needs the post-upgrade mark and a fresh fan read before the first pick', async () => {
+  const sockets = []
+  vi.stubGlobal('WebSocket', class {
+    constructor() { sockets.push(this) }
+    close = vi.fn()
+  })
+  const target = { game: 1, innings: 1, occurrence: 1, over: 1, seq: 0 }
+  const mark = Promise.withResolvers()
+  const fresh = Promise.withResolvers()
+  const mine = { target, pending: [], latest: [] }
+  const post = vi.fn(() => Response.json({ ...target, bucket: '6-10' }))
+  let snapshots = 0
+  let reads = 0
+  vi.stubGlobal('fetch', vi.fn(async (url, options) => {
+    if (url === '/api/health') return Response.json({ status: 'ok' })
+    if (url === '/api/matches') return snapshots++ ? mark.promise : Response.json({ matches: [empty()] })
+    if (url === '/api/auth/login') return session()
+    if (url.endsWith('leaderboard')) return Response.json({ leaders: [] })
+    if (url.endsWith('prediction-target')) return Response.json(target)
+    if (options.method === 'POST') return post(JSON.parse(options.body))
+    return ++reads === 2 ? fresh.promise : Response.json(mine)
+  }))
+  const user = userEvent.setup()
+  render(<App />)
+  await screen.findByText('Kochi Kites')
+  await user.click(signIn())
+  await submit(user)
+  const bucket = screen.getByRole('button', { name: '6-10' })
+  expect(bucket).toHaveAttribute('aria-disabled', 'true')
+  const opening = sockets[0].onopen()
+  expect(bucket).toHaveAttribute('aria-disabled', 'true')
+  await act(async () => {
+    mark.resolve(Response.json({ matches: [empty()] }))
+    await opening
+  })
+  expect(reads).toBe(2)
+  expect(bucket).toHaveAttribute('aria-disabled', 'true')
+  await act(async () => fresh.resolve(Response.json(mine)))
+  expect(screen.getByRole('status')).toHaveAccessibleName('Connecting…')
+  await user.click(bucket)
+  await user.click(screen.getByRole('button', { name: 'Submit prediction' }))
+  expect(post).toHaveBeenCalledExactlyOnceWith({ innings: 1, over: 1, bucket: '6-10' })
+  expect(await screen.findByText(/Accepted/)).toBeVisible()
+  expect(sockets).toHaveLength(1)
+  act(() => window.dispatchEvent(new Event('offline')))
+  expect(screen.getByText(/Offline · Predictions paused/)).toBeVisible()
+})
+
 test('an idle tab clears the account after 24 hours without another network call', async () => {
   vi.useFakeTimers()
   try {

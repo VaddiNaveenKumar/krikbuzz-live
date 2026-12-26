@@ -15,9 +15,11 @@ import org.springframework.transaction.annotation.Transactional;
 public class MatchService {
 
 	private final MatchRepository repository;
+	private final PredictionSettlement settlement;
 
-	MatchService(MatchRepository repository) {
+	MatchService(MatchRepository repository, PredictionSettlement settlement) {
 		this.repository = repository;
+		this.settlement = settlement;
 	}
 
 	public Score create(String matchId, String inningsId, int oversLimit, OptionalInt target) {
@@ -46,6 +48,9 @@ public class MatchService {
 		Delivery ball = new Delivery(matchId, inningsId, seq, strikerId, bowlerId, kind, batRuns);
 		Score after = before.apply(ball);
 		repository.insertDelivery(ball, after);
+		if (after.completedOver() || after.ended()) {
+			settlement.resolve(after, repository.ordinal(matchId, inningsId));
+		}
 		repository.advance(matchId, seq);
 		return after;
 	}

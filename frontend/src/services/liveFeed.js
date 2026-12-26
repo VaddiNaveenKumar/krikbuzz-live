@@ -21,11 +21,11 @@ export function subscribe(render) {
   let retryable = false
   let highlight
 
-  function show(next, busy = false) {
+  function show(next, busy = false, openingSynced = false) {
     status = next
     if (status !== 'Live') highlight = undefined
     else retryable = false
-    render({ ...state, status, busy, retryable, highlight })
+    render({ ...state, status, busy, retryable, highlight, openingSynced })
   }
 
   function retire() {
@@ -112,6 +112,12 @@ export function subscribe(render) {
           if (!current()) return
           if (!mark || mark.lastSeq < fresh.lastSeq) return fail()
           high = mark.lastSeq
+          // A paused, empty demo has no frame to prove Live. Permit only a fresh
+          // opening-target check after the upgraded socket's snapshot agrees.
+          if (high === 0 && state.match.lastSeq === 0 && mark.inningsId === state.match.inningsId
+            && mark.currentOver.length === 0 && !mark.inningsEnded) {
+            return show('Connecting…', true, true)
+          }
           if (high > state.match.lastSeq) show('Catching up', true)
           progress()
         } catch {

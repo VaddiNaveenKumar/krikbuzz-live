@@ -1,0 +1,86 @@
+.panels {
+  display: grid;
+  gap: var(--s4);
+  grid-template-columns: minmax(0, 1fr);
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
+.card {
+  padding: clamp(1rem, 2vw, 1.5rem);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow-wrap: anywhere;
+}
+
+.card h2 {
+  display: flex;
+  gap: var(--s2);
+  align-items: center;
+  color: var(--ink);
+  margin-bottom: var(--s2);
+}
+
+.card svg { color: var(--green); flex: none; }
+.target { color: var(--green); font-weight: var(--bold); }
+
+.options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--s2);
+  margin: var(--s3) 0 var(--s2);
+}
+
+.card button {
+  min-height: 44px;
+  padding: var(--s2);
+  background: transparent;
+  border: none;
+  border-radius: 0.75rem;
+  color: var(--green);
+  font-weight: var(--bold);
+}
+
+.options button {
+  color: var(--ink);
+  font-size: 1.125rem;
+  border: 1px solid var(--mint);
+}
+
+.options button[aria-pressed=true] {
+  background: var(--accent);
+  border-color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--ink);
+}
+
+.options button[aria-disabled=true][aria-pressed=false] {
+  color: var(--muted);
+  border-color: var(--line);
+  background: var(--paper);
+}
+
+.card .action {
+  margin-top: var(--s3);
+  width: 100%;
+  background: var(--ink);
+  color: var(--white);
+}
+
+.card button[aria-disabled=true] { cursor: default; }
+.card .action[aria-disabled=true] { background: #e5eddd; color: var(--green); }
+.card button:not([aria-disabled=true]):hover { background: var(--green); color: var(--white); }
+.results p { margin-top: var(--s2); color: var(--ink); }
+.empty { margin-top: var(--s4); padding: var(--s4); background: var(--paper); border-radius: 0.75rem; }
+.table { margin-top: var(--s3); max-height: 11rem; overflow: auto; }
+.table:focus-visible { outline: 3px solid var(--green); outline-offset: 3px; }
+.table table { width: 100%; text-align: left; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.table th, .table td { padding: var(--s2); border-bottom: 1px solid var(--line); }
+.table th { position: sticky; top: 0; background: var(--surface); }
+.table tr > :first-child, .table tr > :last-child { width: 1%; white-space: nowrap; text-align: right; }
+.table td { color: var(--ink); }
+.own { font-weight: var(--bold); background: #e5eddd; }
+
+@media (min-width: 48rem) {
+  .panels { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); }
+}

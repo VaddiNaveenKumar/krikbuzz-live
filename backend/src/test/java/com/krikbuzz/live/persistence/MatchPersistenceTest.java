@@ -54,7 +54,7 @@ class MatchPersistenceTest extends PostgresTestSupport {
 		jdbc = context.getBean(JdbcTemplate.class);
 		Flyway flyway = context.getBean(Flyway.class);
 		flyway.validate();
-		assertEquals("3", flyway.info().current().getVersion().getVersion());
+		assertEquals("4", flyway.info().current().getVersion().getVersion());
 	}
 
 	@AfterAll

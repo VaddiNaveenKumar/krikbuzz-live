@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState } from 'react'
 import { UserRound, X } from 'lucide-react'
 import { authenticate, revoke } from '../../services/authApi.js'
 import styles from './Account.module.css'
@@ -113,12 +113,32 @@ function AccountDialog({ finish }) {
   )
 }
 
-export default function Account() {
+export default function Account({ ref, onSession }) {
   const trigger = useRef(null)
   const [open, setOpen] = useState(false)
-  const [session, setSession] = useState(null)
+  const [session, setLocal] = useState(null)
+  const setSession = useCallback(next => {
+    setLocal(next)
+    onSession?.(next)
+  }, [onSession])
   const [notice, setNotice] = useState('')
   const generation = useRef(0)
+
+  function signIn() {
+    generation.current++
+    setNotice('')
+    setOpen(true)
+  }
+
+  useImperativeHandle(ref, () => ({
+    signIn,
+    expire(token) {
+      if (token && token === session?.token) {
+        setSession(null)
+        setNotice('Session expired. Sign in again.')
+      }
+    },
+  }))
 
   // Mirror the 24-hour session for an idle tab. The server still checks each request.
   useEffect(() => {
@@ -128,10 +148,10 @@ export default function Account() {
       setNotice('Session expired. Sign in again.')
     }, Math.max(0, session.expiresAt - Date.now()))
     return () => clearTimeout(timer)
-  }, [session])
+  }, [session, setSession])
 
   function finish(next) {
-    if (next) setSession({ ...next, expiresAt: Date.now() + 24 * 60 * 60 * 1000 })
+    if (next) setSession({ ...next, generation: generation.current, expiresAt: Date.now() + 24 * 60 * 60 * 1000 })
     setOpen(false)
     trigger.current.focus()
   }
@@ -156,11 +176,7 @@ export default function Account() {
     <div className={styles.account}>
       {session && <span>{session.user.name}</span>}
       <button type="button" ref={trigger} className={styles.trigger}
-        onClick={session ? signOut : () => {
-          generation.current++
-          setNotice('')
-          setOpen(true)
-        }}>
+        onClick={session ? signOut : signIn}>
         <UserRound size={16} aria-hidden="true" />{session ? 'Sign out' : 'Sign in'}
       </button>
       {notice && <p role="alert">{notice}</p>}

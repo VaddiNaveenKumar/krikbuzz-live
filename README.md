@@ -5,10 +5,15 @@ PostgreSQL and serves ordered REST and raw WebSocket replay. The React match cen
 follows the simulated `demo` match, including the current over, chase, results
 and up to 30 recent deliveries. The header shows feed status. During recovery
 the previous score stays visible and Retry starts an immediate attempt.
+M4 adds fan predictions and a live, public leaderboard across demo games.
 
 Use JDK 21 and Node.js 24 LTS (24.15 or later in the 24.x series) with npm.
 
 ## Run locally
+
+Keep `.env.example` as the public template. Keep real credentials in your
+private password manager and supply them through the PowerShell process
+variables below. Use the existing password for an initialized database.
 
 Start Docker Desktop with Linux containers. From the repository root in PowerShell,
 choose a local development password and use the same one on subsequent starts.
@@ -92,6 +97,52 @@ the address fails startup. A repeat seed leaves the original admin password
 unchanged. Simulation is API-only and adds one delivery alongside the clock.
 Only `demo` is supported. Never put credentials in frontend variables.
 
+## Predict the next over
+
+Flyway V4 runs on startup with the same setup above. Sign in as a fan, choose
+a runs range below the score and submit once. Admins can simulate and watch
+but cannot enter. Guests can see the target and rankings. For example, after
+the opening ball in game 1, `GET /api/matches/demo/prediction-target` can return
+
+```json
+{"game":1,"innings":1,"occurrence":1,"over":2,"seq":1}
+```
+
+```http
+POST /api/matches/demo/predictions
+Authorization: Bearer <token>
+Content-Type: application/json
+
+{"innings":1,"over":2,"bucket":"6-10"}
+```
+
+Success returns HTTP 200 with the accepted pick, `status:"pending"` and null
+runs and points. The browser also sends optional `X-Expected-Occurrence: 1`
+to catch stale tabs. Send a single decimal occurrence or omit the header.
+Blank, repeated, malformed and overflowing values return 400 without saving.
+Later deliveries in the preceding over are fine.
+Invalid input returns 400, absent or expired login 401, admin 403 and unknown
+match 404. A 409 carries `duplicate_pick`, `already_started`, `wrong_innings`,
+`outside_window` or `stale_occurrence`. After an uncertain POST, use authenticated
+`GET /api/matches/demo/predictions` for `target`, `pending`, `latest` and your
+`standing`. It never replaces a previous pick.
+
+| Over runs including extras | 0-5 | 6-10 | 11+ |
+| --- | ---: | ---: | ---: |
+| 0–5 | 10 | 3 | 0 |
+| 6–10 | 3 | 10 | 3 |
+| 11+ | 0 | 3 | 10 |
+
+Both adjacent ranges earn 3. The first event locks the over, including a wide
+or no-ball. An innings ending early scores the partial over and voids unstarted
+picks in that innings. The final scheduled over opens the next innings' over 1.
+An unexpected early finish may leave only one tick before the next innings starts.
+
+`GET /api/matches/demo/leaderboard` returns `{"seq":1,"leaders":[]}` before
+anyone scores at this cursor. The top 20 include settled zeros, ordered by
+points descending then user ID. Equal scores share rank (1, 1, 3). Each
+entry has `rank`, `userId`, `name` and `points`. All games of the match count.
+
 ## Anonymous reads
 
 `GET http://localhost:8080/api/health` returns `200 OK` with the following JSON body.
@@ -114,7 +165,7 @@ Only `demo` is supported. Never put credentials in frontend variables.
 
 Both reads default to cursor 0. Invalid or repeated cursors return 400, unknown
 matches 404. A missing, blank or repeated socket match ID returns 400. Browser
-origin rejection returns 403. Predictions, leaderboard, chat, AI commentary
+origin rejection returns 403. Chat, AI commentary
 and Ask the Match are pending. The feed summarizes recorded outcomes and player IDs.
 
 One example ball, shared by all three reads, shows a wide opening the over.

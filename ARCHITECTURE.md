@@ -14,7 +14,11 @@ objects and transforms them into the next state.
 2. Open a same-origin raw socket at `/ws?matchId=demo&since=lastSeq`. Read a
    fresh snapshot after upgrade to include commits during the handshake. Live
    requires both a valid new frame and contiguous progress through that mark.
-   Suppress delivery announcements and score accents until then.
+   Suppress delivery announcements and score accents until then. At sequence
+   zero, an empty post-upgrade snapshot matching the applied innings permits
+   a fresh fan read. Only a matching sequence-zero target for over 1 enables
+   the opening pick. The header stays Connecting until a real frame arrives.
+   Retirement clears this exception along with the old attempt.
 3. Ignore malformed, unrelated and old frames. Apply exactly the next sequence,
    using its post-ball totals. Reset the strip on a new over or innings. Balls
    lack `oversLimit`, so the demo transition uses the simulator rule in
@@ -34,8 +38,8 @@ objects and transforms them into the next state.
 
 `Header` owns a separate `Account` component. Its native dialog aborts pending
 requests on dismissal. A generation counter ignores outdated logout responses.
-The token stays in React memory and is sent only to the same-origin logout
-endpoint. A local timer clears idle UI state. PostgreSQL enforces expiry.
+The token stays in React memory and is sent only to same-origin logout and
+private prediction endpoints. A local timer clears idle UI state. PostgreSQL enforces expiry.
 A 401 clears the affected session, a 403 retains it, and an unreachable
 logout clears local state with a warning. Public match traffic never depends
 on the dialog or token.
@@ -62,6 +66,40 @@ row before drawing and applying the delivery. The controller fetches only
 the committed sequence returned by that tick. The existing dispatcher alone
 publishes the ball. A second POST adds another ball, so a timed-out client
 should check history before retrying.
+
+## Predictions and standings
+
+1. Spring Security restricts both methods on `/predictions` to fans. The
+   principal supplies the user ID. Public target and leaderboard reads omit
+   choices. Reads use repeatable read for a consistent cursor and result.
+2. Submission takes the append path's match row lock. Under PostgreSQL read
+   committed, the subsequent rebuild sees any preceding writer's delivery.
+   The next over follows the latest started over, including an opening extra.
+   The empty innings offers 1. A final over or closed innings advances the
+   V2 ordinal and offers 1 using `Feed.Round.of`, even before the row exists.
+   The optional occurrence guard survives ordinary cursor changes.
+3. V4 keys picks by match, ordinal, over and user. The ordinal can reference
+   future play, so only the match, fan and resolving delivery have foreign keys.
+   A targeted `ON CONFLICT` preserves the first choice. No history is rewritten.
+4. Within append, immediately after insert, completion **or** innings end
+   calls one settlement. `Score.Over.runs()` includes every delivery and extra
+   exactly once. Only pending rows return awards to the totals upsert, including
+   zero. A partial final over scores normally without changing its completion
+   flag. Later picks in that ordinal become void with null points. Both results
+   can share one resolution sequence. The cursor, delivery, awards and totals
+   commit together. Recovery and replay only read these records.
+5. Indexed totals cap the public result at 20, using shared competition ranks
+   with user ID for stable display. A private count of higher totals supplies
+   the fan's rank anywhere. That count can grow with the number of fans.
+
+The existing socket still carries only balls. The React panel reads its target
+on over starts, outcomes and connection changes. Rankings refresh on completed
+or terminal overs and reconnects. Account changes replace the private panel.
+Retired reads are aborted, choices belong to one occurrence and over, and
+submission waits for a fresh read after catch-up. An uncertain POST triggers
+a private read. A matching receipt clears uncertainty, while a different
+saved bucket is shown as a conflict. Changing the target retires the old
+submission. Only a deliberate fan action can send another POST.
 
 ## Local health request
 

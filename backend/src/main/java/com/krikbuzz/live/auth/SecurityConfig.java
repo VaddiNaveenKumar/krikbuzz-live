@@ -64,6 +64,7 @@ class SecurityConfig {
 				.csrf(csrf -> csrf.ignoringRequestMatchers("/api/**"))
 				.authorizeHttpRequests(auth -> auth
 						.dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
+						.requestMatchers("/api/matches/*/predictions").hasAuthority("fan")
 						.requestMatchers(HttpMethod.GET, "/**").permitAll()
 						.requestMatchers(HttpMethod.POST, "/api/auth/signup", "/api/auth/login").permitAll()
 						.requestMatchers(HttpMethod.POST, "/api/auth/logout").authenticated()

@@ -3,7 +3,7 @@ import { RefreshCw } from 'lucide-react'
 import Account from '../Account/Account.jsx'
 import styles from './Header.module.css'
 
-export default function Header({ status, retry, busy, retryable, health }) {
+export default function Header({ status, retry, busy, retryable, health, account, onSession }) {
   const statusRef = useRef(null)
   const retryFocused = useRef(false)
   const failed = status === 'Offline' || status === 'Server unavailable'
@@ -40,7 +40,7 @@ export default function Header({ status, retry, busy, retryable, health }) {
             </button>
           )}
         </div>
-        <Account />
+        <Account ref={account} onSession={onSession} />
       </div>
     </header>
   )
